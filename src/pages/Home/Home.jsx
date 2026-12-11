@@ -29,11 +29,7 @@ import author5 from "../../assets/author5.webp";
 
 import Hero from "../../components/Hero/Hero";
 import { NO_COVER_PLACEHOLDER } from "../../utils/coverPlaceholder";
-import {
-  ALL_BOOKS_LABEL,
-  filterBooksByGenre,
-  genreKey,
-} from "../../utils/genres";
+import { ALL_BOOKS_LABEL } from "../../utils/genres";
 
 // React Icons
 import {
@@ -78,6 +74,125 @@ const STATS = [
   { value: "150+", label: "Countries" },
   { value: "24/7", label: "Author Support" },
 ];
+
+// Homepage-only book filters. Firestore genres and their aliases are mapped
+// into these six display categories; the underlying genre data is untouched.
+const HOMEPAGE_GENRE_FILTERS = [
+  ALL_BOOKS_LABEL,
+  "Fiction",
+  "Nonfiction",
+  "Poetry",
+  "Spiritual Book",
+  "Academic",
+];
+
+// Known existing genres and naming variations. Comparison ignores case,
+// spaces and punctuation, so "Non-Fiction", "non fiction" and "Nonfiction"
+// all resolve to the same display category.
+const HOMEPAGE_GENRE_ALIASES = {
+  Fiction: [
+    "Fiction",
+    "Fiction / Contemporary",
+    "Literary Fiction",
+    "Contemporary Fiction",
+    "Historical Fiction",
+    "Science Fiction",
+    "Epic Fantasy",
+    "Fantasy",
+    "Romance",
+    "Thriller",
+    "Mystery",
+    "Adventure",
+    "Short Stories",
+    "Novel",
+  ],
+  Nonfiction: [
+    "Nonfiction",
+    "Non-Fiction",
+    "Non Fiction",
+    "Psychology",
+    "Self Help",
+    "Self-Help",
+    "Self Help & Motivation",
+    "Self-Help & Motivation",
+    "Science",
+    "Astronomy",
+    "Nature",
+    "Business",
+    "Modern Indian Society",
+    "History",
+    "History & Travel",
+    "Biography",
+    "Memoir",
+    "Philosophy",
+    "Politics",
+    "Economics",
+    "Health",
+    "Travel",
+    "Essays",
+  ],
+  Poetry: [
+    "Poetry",
+    "Poem",
+    "Poems",
+    "Poetic",
+    "Poetry Collection",
+    "Verse",
+    "Verses",
+  ],
+  "Spiritual Book": [
+    "Spiritual Book",
+    "Spiritual",
+    "Spirituality",
+    "Spiritual Growth",
+    "Dharma",
+    "Dharma / Spirituality",
+    "Religion",
+    "Religious",
+    "Theology",
+    "Devotional",
+    "Devotion",
+    "Faith",
+    "Christian",
+    "Biblical",
+    "Bible",
+    "Meditation",
+  ],
+  Academic: [
+    "Academic",
+    "Academics",
+    "Education",
+    "Educational",
+    "Textbook",
+    "Text Book",
+    "Reference",
+    "Research",
+    "Mathematics",
+    "Maths",
+    "Math",
+    "Law",
+    "Management",
+    "Social Network Analysis / Big Data",
+    "Social Network Analysis",
+    "Big Data",
+    "Environmental Law",
+    "International Environmental Law",
+    "Environment",
+    "Environmental Science",
+    "Environmental Studies",
+    "Engineering",
+    "Medicine",
+    "Computer Science",
+    "Commerce",
+    "Accounting",
+  ],
+};
+
+function genreCategoryKey(value) {
+  return typeof value === "string"
+    ? value.toLowerCase().replace(/[^a-z0-9]+/g, "")
+    : "";
+}
 
 
 // ✅ FIXED — uses real imported logos, no broken DISTRIBUTION/rotate code
@@ -160,28 +275,6 @@ function Stars({ rating }) {
   );
 }
 
-/* ================================================================
-   TRUSTED CARD
-   Renders ONE image of a Trusted Author entry inside its own
-   bordered card (big "profile" card or small "post" card).
-================================================================ */
-
-function TrustedCard({ src, alt, variant }) {
-  return (
-    <div className={`trusted-card trusted-${variant}-card`}>
-      <img
-        src={src}
-        alt={alt}
-        className="trusted-image"
-        loading="lazy"
-        decoding="async"
-        onError={(e) => {
-          e.currentTarget.style.visibility = "hidden";
-        }}
-      />
-    </div>
-  );
-}
 
 export default function Home() {
   const navigate = useNavigate();
@@ -191,7 +284,6 @@ export default function Home() {
     books,
     getBookCover,
     addLead,
-    trustedAuthorPosts,
     testimonials,
     activeGenres,
   } = useData();
@@ -249,27 +341,39 @@ export default function Home() {
 
   const galleryBooks = books;
 
-  const galleryCategories = useMemo(
-    () => [
-      ALL_BOOKS_LABEL,
-      ...(activeGenres || []).map((genre) => genre.name),
-    ],
-    [activeGenres]
-  );
+  // Resolve each book's existing genre string into one of the six homepage
+  // display categories. Genre configuration aliases are honoured, so renamed
+  // or aliased genres still land in the right filter without touching books.
+  const bookCategoryLookup = useMemo(() => {
+    const lookup = new Map();
 
-  // If the selected genre was deactivated or deleted in the admin panel,
-  // fall back to All Books instead of showing a broken/empty filter.
-  useEffect(() => {
-    if (
-      activeCategory !== ALL_BOOKS_LABEL &&
-      !galleryCategories.some(
-        (category) =>
-          genreKey(category) === genreKey(activeCategory)
-      )
-    ) {
-      setActiveCategory(ALL_BOOKS_LABEL);
-    }
-  }, [activeCategory, galleryCategories]);
+    const register = (value, category) => {
+      const key = genreCategoryKey(value);
+      if (key) lookup.set(key, category);
+    };
+
+    Object.entries(HOMEPAGE_GENRE_ALIASES).forEach(
+      ([category, aliases]) => {
+        aliases.forEach((alias) => register(alias, category));
+      }
+    );
+
+    (activeGenres || []).forEach((genre) => {
+      const values = [
+        genre?.name,
+        ...(Array.isArray(genre?.aliases) ? genre.aliases : []),
+      ];
+      const category = values
+        .map((value) => lookup.get(genreCategoryKey(value)))
+        .find(Boolean);
+
+      if (category) {
+        values.forEach((value) => register(value, category));
+      }
+    });
+
+    return lookup;
+  }, [activeGenres]);
 
   const galleryRef = useRef(null);
 
@@ -284,51 +388,18 @@ export default function Home() {
     galleryRef.current?.scrollTo({ left: 0 });
   }, [activeCategory]);
 
-  const [trustedIndex, setTrustedIndex] = useState(0);
-
-  const nextTrusted = () => {
-    if (trustedAuthorPosts.length < 2) return;
-
-    setTrustedIndex((current) => {
-      const next = current + 2;
-
-      return next >= trustedAuthorPosts.length ? 0 : next;
-    });
-  };
-
-  const prevTrusted = () => {
-    if (trustedAuthorPosts.length < 2) return;
-
-    setTrustedIndex((current) => {
-      const prev = current - 2;
-
-      return prev < 0
-        ? Math.max(0, trustedAuthorPosts.length - 2)
-        : prev;
-    });
-  };
-
-  // Keep index valid when posts are added/deleted
-  useEffect(() => {
-    if (
-      trustedAuthorPosts.length > 0 &&
-      trustedIndex >= trustedAuthorPosts.length
-    ) {
-      setTrustedIndex(0);
+  const filteredGallery = useMemo(() => {
+    if (activeCategory === ALL_BOOKS_LABEL) {
+      return galleryBooks;
     }
-  }, [trustedAuthorPosts.length, trustedIndex]);
-  const selectedGenre =
-    activeCategory === ALL_BOOKS_LABEL
-      ? null
-      : activeGenres?.find(
-          (genre) =>
-            genreKey(genre.name) === genreKey(activeCategory)
-        ) || null;
 
-  const filteredGallery =
-    activeCategory === ALL_BOOKS_LABEL || !selectedGenre
-      ? galleryBooks
-      : filterBooksByGenre(galleryBooks, selectedGenre);
+    return galleryBooks.filter(
+      (book) =>
+        bookCategoryLookup.get(
+          genreCategoryKey(book?.genre)
+        ) === activeCategory
+    );
+  }, [activeCategory, bookCategoryLookup, galleryBooks]);
 
   const validatePhone = (phone) => {
     const phoneRegex = /^[0-9]{10}$/;
@@ -487,7 +558,7 @@ export default function Home() {
             <h2>BOOKS PUBLISHED</h2>
           </div>
           <div className="filter-tabs">
-            {galleryCategories.map((cat) => (
+            {HOMEPAGE_GENRE_FILTERS.map((cat) => (
               <button
                 key={cat}
                 className={`tab ${activeCategory === cat ? "active" : ""}`}
@@ -710,140 +781,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ================= SECTION 11-B — TRUSTED AUTHORS ================= */}
-      <section className="trusted-authors">
-        <div className="trusted-authors-container">
-
-          <h2 className="trusted-title">
-            Trusted by <span>3,000+</span> Authors including{" "}
-            <span>celebrities</span> and <span>influencers.</span>
-          </h2>
-
-          <div className="trusted-slider">
-
-            {/* LEFT ARROW */}
-            <button
-              className="slider-arrow slider-arrow-left"
-              onClick={prevTrusted}
-              aria-label="Previous trusted authors"
-              type="button"
-            >
-              ‹
-            </button>
-
-            {/* ================= TRUSTED AUTHORS CONTENT ================= */}
-            <div className="trusted-track">
-
-              {trustedAuthorPosts.length > 0 && (
-                <div className="trusted-pairs-wrapper">
-
-                  {/* ================= PAIR 1 — current entry: BIG (Image 1) + SMALL (Image 2) ================= */}
-                  {trustedAuthorPosts[trustedIndex] && (
-                    <div className="trusted-pair trusted-pair-1">
-
-                      {/* BIG PROFILE — Image 1 */}
-                      <TrustedCard
-                        src={trustedAuthorPosts[trustedIndex].imageUrl}
-                        alt={
-                          trustedAuthorPosts[trustedIndex].username
-                            ? `${trustedAuthorPosts[trustedIndex].username} profile`
-                            : "Trusted author profile"
-                        }
-                        variant="profile"
-                      />
-
-                      {/* SMALL POST — Image 2 (optional) */}
-                      {trustedAuthorPosts[trustedIndex].imageUrl2 && (
-                        <TrustedCard
-                          src={trustedAuthorPosts[trustedIndex].imageUrl2}
-                          alt={
-                            trustedAuthorPosts[trustedIndex].username
-                              ? `${trustedAuthorPosts[trustedIndex].username} post`
-                              : "Trusted author post"
-                          }
-                          variant="post"
-                        />
-                      )}
-
-                    </div>
-                  )}
-
-                  {/* ================= PAIR 2 — next entry: SMALL (Image 2) + BIG (Image 1), mirrored ================= */}
-                  {trustedAuthorPosts.length >= 2 && (
-                    <div className="trusted-pair trusted-pair-2">
-
-                      {/* SMALL POST — Image 2 (optional) */}
-                      {trustedAuthorPosts[
-                        (trustedIndex + 1) % trustedAuthorPosts.length
-                      ].imageUrl2 && (
-                          <TrustedCard
-                            src={
-                              trustedAuthorPosts[
-                                (trustedIndex + 1) % trustedAuthorPosts.length
-                              ].imageUrl2
-                            }
-                            alt={
-                              trustedAuthorPosts[
-                                (trustedIndex + 1) % trustedAuthorPosts.length
-                              ].username
-                                ? `${trustedAuthorPosts[
-                                  (trustedIndex + 1) % trustedAuthorPosts.length
-                                ].username
-                                } post`
-                                : "Trusted author post"
-                            }
-                            variant="post"
-                          />
-                        )}
-
-                      {/* BIG PROFILE — Image 1 */}
-                      <TrustedCard
-                        src={
-                          trustedAuthorPosts[
-                            (trustedIndex + 1) % trustedAuthorPosts.length
-                          ].imageUrl
-                        }
-                        alt={
-                          trustedAuthorPosts[
-                            (trustedIndex + 1) % trustedAuthorPosts.length
-                          ].username
-                            ? `${trustedAuthorPosts[
-                              (trustedIndex + 1) % trustedAuthorPosts.length
-                            ].username
-                            } profile`
-                            : "Trusted author profile"
-                        }
-                        variant="profile"
-                      />
-
-                    </div>
-                  )}
-
-                </div>
-              )}
-
-              {trustedAuthorPosts.length === 0 && (
-                <div className="trusted-empty">
-                  No trusted author posts available.
-                </div>
-              )}
-
-            </div>
-
-            {/* RIGHT ARROW */}
-            <button
-              className="slider-arrow slider-arrow-right"
-              onClick={nextTrusted}
-              aria-label="Next trusted authors"
-              type="button"
-            >
-              ›
-            </button>
-
-          </div>
-
-        </div>
-      </section>
     </div>
   );
 }
