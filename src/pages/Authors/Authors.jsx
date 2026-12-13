@@ -12,6 +12,7 @@ import {
   FaLinkedinIn,
 } from "react-icons/fa";
 import { useData } from "../../contexts/DataContext";
+import { NO_PHOTO_PLACEHOLDER } from "../../utils/coverPlaceholder";
 
 import author1 from "../../assets/author1.webp";
 import author2 from "../../assets/author2.webp";
@@ -25,13 +26,6 @@ import author4Small from "../../assets/author4-320.webp";
 import author5Small from "../../assets/author5-320.webp";
 
 import "./Authors.css";
-
-const HERO_PORTRAITS = [
-  { src: author1, className: "spot-1" },
-  { src: author2, className: "spot-2" },
-  { src: author3, className: "spot-3" },
-  { src: author4, className: "spot-4" },
-];
 
 const RATINGS = [4.9, 5, 4.7, 4.8, 4.5];
 
@@ -117,7 +111,7 @@ function AuthorImage({ src, alt, width, height, sizes, priority = false }) {
 export default function Authors() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { authors, loading, getAuthorPhoto, addLead, authorsHero } = useData();
+  const { authors, loading, getAuthorPhoto, addLead } = useData();
 
   const [formData, setFormData] = useState({
     name: "",
@@ -241,25 +235,20 @@ export default function Authors() {
     [authors]
   );
 
-  // Portraits floating on the right side of the hero.
-  // Managed from the Admin Panel → "Authors Hero Images".
-  // Falls back to the bundled defaults when nothing is saved.
+  // Portraits floating on the right side of the hero. Only authors explicitly
+  // marked with "Show as Hero Image on Authors Page" in the Admin Dashboard
+  // are shown. Authors without the field (legacy docs) are treated as false,
+  // and there is no automatic all-authors fallback.
   const heroPortraits = useMemo(() => {
-    const saved = Array.isArray(authorsHero?.images)
-      ? authorsHero.images.filter(
-          (src) => typeof src === "string" && src
-        )
-      : [];
-
-    const list = saved.length
-      ? saved.slice(0, HERO_PORTRAITS.length)
-      : HERO_PORTRAITS.map((p) => p.src);
-
-    return list.map((src, i) => ({
-      src,
-      className: `spot-${i + 1}`,
-    }));
-  }, [authorsHero]);
+    return authors
+      .filter((author) => author?.showInAuthorsHero === true)
+      .slice(0, 4)
+      .map((author, i) => ({
+        src: getAuthorPhoto(author),
+        alt: author.name || "Author",
+        className: `spot-${i + 1}`,
+      }));
+  }, [authors, getAuthorPhoto]);
 
   return (
     <div className="authors-page">
@@ -312,22 +301,31 @@ export default function Authors() {
             </motion.div>
           </div>
 
-          <div className="hero-visual" aria-hidden="true">
-            {heroPortraits.map((p) => (
-              <div className={`portrait-w ${p.className}`} key={p.className}>
-                <motion.img
-                  src={p.src}
-                  alt=""
-                  animate={{ y: [0, -8, 0] }}
-                  transition={{
-                    duration: 5,
-                    ease: "easeInOut",
-                    repeat: Infinity,
-                  }}
-                />
-              </div>
-            ))}
-          </div>
+          {heroPortraits.length > 0 && (
+            <div className="hero-visual" aria-hidden="true">
+              {heroPortraits.map((p) => (
+                <div className={`portrait-w ${p.className}`} key={p.className}>
+                  <motion.img
+                    src={p.src}
+                    alt={p.alt}
+                    animate={{ y: [0, -8, 0] }}
+                    transition={{
+                      duration: 5,
+                      ease: "easeInOut",
+                      repeat: Infinity,
+                    }}
+                    onError={(e) => {
+                      // Only fall back once so a broken source cannot loop.
+                      const img = e.currentTarget;
+                      if (img.dataset.fallbackApplied === "true") return;
+                      img.dataset.fallbackApplied = "true";
+                      img.src = NO_PHOTO_PLACEHOLDER;
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 

@@ -197,158 +197,6 @@
   background: #c82333;
 }
 
-/* Hero Section Management */
-.hero-manager-card {
-  background: white;
-  padding: 20px;
-  border-radius: 10px;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-}
-
-.hero-manager-hint {
-  color: #666;
-  margin: 0 0 20px;
-  line-height: 1.5;
-}
-
-.hero-manager-form {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-/* Four hero image slots laid out in a responsive grid. */
-.hero-slots {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 18px;
-}
-
-.hero-slot {
-  background: #fafafa;
-  border: 1px solid #e6e6e6;
-  border-radius: 8px;
-  padding: 16px;
-}
-
-.hero-slot-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
-.hero-slot-header h3 {
-  margin: 0;
-  font-size: 15px;
-  color: #333;
-}
-
-.hero-slot-header span {
-  font-size: 12px;
-  color: #888;
-  text-align: right;
-}
-
-.hero-slot-book {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 12px;
-}
-
-.hero-slot-book span {
-  font-size: 12px;
-  color: #888;
-}
-
-.hero-slot-book select {
-  width: 100%;
-  padding: 8px 10px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  background: #fff;
-  color: #333;
-  font-size: 14px;
-  font-family: inherit;
-}
-
-.hero-slot-empty,
-.hero-slot-legacy {
-  margin: 12px 0 0;
-  font-size: 13px;
-  color: #888;
-}
-
-.hero-slot-legacy {
-  color: #b26a00;
-  background: #fff6e9;
-  border: 1px dashed #e0a92f;
-  border-radius: 6px;
-  padding: 8px 10px;
-}
-
-.hero-slot-preview {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 12px;
-  padding: 10px;
-  background: #fff;
-  border: 1px solid #e6e6e6;
-  border-radius: 8px;
-}
-
-.hero-slot-preview img {
-  width: 46px;
-  height: 62px;
-  object-fit: cover;
-  border-radius: 4px;
-  flex-shrink: 0;
-}
-
-.hero-slot-preview-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  flex: 1;
-}
-
-.hero-slot-preview-meta strong {
-  font-size: 14px;
-  color: #333;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.hero-slot-preview-meta span {
-  font-size: 12px;
-  color: #888;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.hero-slot-clear {
-  flex-shrink: 0;
-  padding: 6px 12px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  background: transparent;
-  color: #555;
-  font-size: 13px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.hero-slot-clear:hover {
-  background: #f0f0f0;
-  border-color: #999;
-}
-
 .hero-manager-loading {
   display: flex;
   align-items: center;
@@ -383,24 +231,6 @@
 .hero-manager-msg.error {
   background: #f8d7da;
   color: #721c24;
-}
-
-.hero-manager-actions {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.hero-manager-actions .save-btn,
-.hero-manager-actions .cancel-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.hero-manager-actions button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
 }
 
 /* Featured Books / Homepage Hero Books */
@@ -555,6 +385,85 @@
 .form-group textarea {
   resize: vertical;
   min-height: 100px;
+}
+
+/* =========================
+   AUTHOR SOCIAL PROFILES
+========================= */
+
+.social-links-section {
+  padding: 18px;
+  background: #f8fafc;
+  border: 1px solid #e3e8ee;
+  border-radius: 8px;
+}
+
+.social-links-head h3 {
+  margin: 0 0 4px;
+  color: #333;
+  font-size: 16px;
+}
+
+.social-links-head p {
+  margin: 0 0 14px;
+  color: #777;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.social-link-row {
+  padding: 10px 0;
+  border-top: 1px solid #e8edf2;
+}
+
+.social-link-toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #333;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.social-link-toggle input {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.social-link-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  background: #fff;
+  border: 1px solid #e3e8ee;
+  border-radius: 6px;
+  color: #123a5c;
+  font-size: 14px;
+}
+
+.social-link-input {
+  margin: 8px 0 0 35px;
+}
+
+.social-link-input input.input-error {
+  border-color: #dc3545;
+}
+
+.social-link-error {
+  display: block;
+  margin-top: 6px;
+  color: #dc3545;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+@media (max-width: 600px) {
+  .social-link-input {
+    margin-left: 0;
+  }
 }
 
 /* =========================================================
@@ -1031,114 +940,6 @@
   .trusted-author-modal .form-row {
     grid-template-columns: 1fr;
     gap: 0;
-  }
-}
-
-/* =========================================================
-   AUTHORS PAGE HERO IMAGES MANAGEMENT
-======================================================== */
-
-.authors-hero-management {
-  width: 100%;
-}
-
-.authors-hero-management .section-header {
-  gap: 20px;
-}
-
-.authors-hero-management .section-header > div:first-child {
-  min-width: 0;
-}
-
-.authors-hero-management .section-header h2 {
-  margin: 0 0 6px;
-}
-
-.authors-hero-management .section-header p {
-  margin: 0;
-  color: #666;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.ahero-preview {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-top: 12px;
-  height: 160px;
-  background: #fff;
-  border: 1px solid #e6e6e6;
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.ahero-preview img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.ahero-preview span {
-  padding: 12px;
-  font-size: 13px;
-  color: #888;
-  text-align: center;
-}
-
-.ahero-url {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 12px;
-}
-
-.ahero-url span {
-  font-size: 12px;
-  color: #888;
-}
-
-.ahero-url input {
-  width: 100%;
-  padding: 8px 10px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  background: #fff;
-  color: #333;
-  font-size: 13px;
-  font-family: inherit;
-}
-
-.ahero-card-actions {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 12px;
-}
-
-.ahero-card-actions .hero-slot-clear {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.ahero-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: 24px 16px;
-  background: #fafafa;
-  border: 1px dashed #ccc;
-  border-radius: 8px;
-  color: #888;
-  font-size: 14px;
-  text-align: center;
-}
-
-@media (max-width: 600px) {
-  .authors-hero-management .section-header {
-    flex-direction: column;
-    align-items: stretch;
   }
 }
 

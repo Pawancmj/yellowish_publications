@@ -1,4 +1,7 @@
 ﻿.author-details {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
   padding: 2rem;
   font-family: "DM Sans", "Inter", system-ui, sans-serif;
 }
@@ -36,26 +39,51 @@
   margin-bottom: 1rem;
 }
 
-/* Books */
+/* Books published by this author */
+.author-books {
+  margin-bottom: 2rem;
+}
+
+.author-books-head {
+  margin-bottom: 1.35rem;
+}
+
+.author-books-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+  color: #df9200;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .author-books h2 {
   font-size: 1.5rem;
-  margin-bottom: 1rem;
+  margin: 0;
+  color: #123a5c;
   font-family: "Source Serif 4", Georgia, serif;
   font-weight: 600;
 }
-.author-books ul {
-  list-style: none;
-  padding: 0;
+
+.author-books-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
 }
-.author-books li {
-  margin: 0.5rem 0;
-  padding-left: 1.2rem;
-  position: relative;
-}
-.author-books li::before {
-  content: "\1F4D8";
-  position: absolute;
-  left: 0;
+
+.author-books-empty {
+  margin: 0;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  background: #fffaf4;
+  border: 1.5px dashed #eadfcf;
+  border-radius: 1.5rem;
+  color: #6b5d5e;
+  font-style: italic;
 }
 
 /* Quote */
@@ -88,6 +116,13 @@
 }
 
 /* Responsive */
+@media (max-width: 1024px) {
+  .author-books-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
 @media (max-width: 768px) {
   .author-banner {
     flex-direction: column;
@@ -95,5 +130,17 @@
   }
   .author-photo {
     margin-bottom: 1rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .author-details {
+    padding: 1.5rem 1rem;
+  }
+
+  .author-books-grid {
+    grid-template-columns: minmax(0, 440px);
+    justify-content: center;
+    gap: 18px;
   }
 }

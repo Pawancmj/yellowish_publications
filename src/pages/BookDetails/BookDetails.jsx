@@ -1,8 +1,12 @@
-import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useMemo } from "react";
+import { Link, useParams, useNavigate } from "react-router-dom";
 import { useData } from "../../contexts/DataContext";
 import { FaWhatsapp } from "react-icons/fa";
-import { NO_COVER_PLACEHOLDER } from "../../utils/coverPlaceholder";
+import { resolveBookAuthors } from "../../utils/authorBooks";
+import {
+  NO_COVER_PLACEHOLDER,
+  NO_PHOTO_PLACEHOLDER,
+} from "../../utils/coverPlaceholder";
 import "./BookDetails.css";
 
 // Same business WhatsApp number used in the Footer and Contact page
@@ -13,10 +17,17 @@ export default function BookDetails() {
   const navigate = useNavigate();
 
   // ✅ USE LIVE FIRESTORE DATA (read-only for public)
-  const { books, getBookCover } = useData();
+  const { books, authors, getBookCover, getAuthorPhoto } = useData();
 
   // ✅ FIND BOOK FROM LIVE DATA
   const book = books.find((b) => b.id === id);
+
+  // Resolve the book's author name(s) against the already-loaded authors.
+  // Linked authors open /author/:id; missing records stay as plain text.
+  const bookAuthors = useMemo(
+    () => (book ? resolveBookAuthors(book, authors) : []),
+    [book, authors]
+  );
 
   // Loading state while data loads
   if (!book) {
@@ -54,11 +65,33 @@ export default function BookDetails() {
     setTimeout(scrollToTop, 200);
   };
 
+  const handleAuthorNav = (e, path) => {
+    // Preserve normal browser behaviour for new-tab / modified clicks.
+    if (
+      e.metaKey ||
+      e.ctrlKey ||
+      e.shiftKey ||
+      e.altKey ||
+      e.button !== 0
+    ) {
+      return;
+    }
+
+    e.preventDefault();
+    navigate(path);
+    setTimeout(scrollToTop, 300);
+  };
+
+  const authorLabel =
+    bookAuthors.length > 0
+      ? bookAuthors.map((author) => author.name).join(", ")
+      : book.author || book.authorsName || "Unknown";
+
   const whatsappMessage = [
     "Hello Yellowish Publication, I would like to buy this book:",
     "",
     `Book: ${book.title || "This book"}`,
-    `Author: ${book.author || book.authorsName || "Unknown"}`,
+    `Author: ${authorLabel}`,
     `Price: ₹${book.price || 0}`,
     `Book ID: ${book.id}`,
     "",
@@ -98,7 +131,54 @@ export default function BookDetails() {
       <div className="book-details-info">
         <h1>{book.title}</h1>
         {book.subtitle && <h3 className="subtitle">{book.subtitle}</h3>}
-        <p className="author">By {book.author || book.authorsName || "Unknown"}</p>
+
+        <div className="author book-authors">
+          <span className="book-authors-label">By</span>
+          {" "}
+
+          {bookAuthors.length > 0 ? (
+            <span className="book-authors-list">
+              {bookAuthors.map((entry) =>
+                entry.id ? (
+                  <Link
+                    key={entry.key}
+                    to={`/author/${entry.id}`}
+                    className="book-author-link"
+                    onClick={(e) =>
+                      handleAuthorNav(e, `/author/${entry.id}`)
+                    }
+                    title={`View ${entry.name}'s profile`}
+                  >
+                    <img
+                      src={getAuthorPhoto(entry.author)}
+                      alt=""
+                      className="book-author-avatar"
+                      width={30}
+                      height={30}
+                      loading="lazy"
+                      decoding="async"
+                      onError={(e) => {
+                        if (e.currentTarget.dataset.fallback) return;
+                        e.currentTarget.dataset.fallback = "1";
+                        e.currentTarget.src = NO_PHOTO_PLACEHOLDER;
+                      }}
+                    />
+                    <span className="book-author-name">
+                      {entry.name}
+                    </span>
+                  </Link>
+                ) : (
+                  <span key={entry.key} className="book-author-static">
+                    {entry.name}
+                  </span>
+                )
+              )}
+            </span>
+          ) : (
+            <span className="book-author-static">Unknown</span>
+          )}
+        </div>
+
         <p className="genre">Genre: {book.genre || "Uncategorized"}</p>
         {book.year && <p className="year">Published: {book.year}</p>}
 

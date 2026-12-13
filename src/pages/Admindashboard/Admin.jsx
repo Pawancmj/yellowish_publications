@@ -3,16 +3,11 @@
 import React, {
   useEffect,
   useMemo,
-  useRef,
   useState,
 } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import { useData } from "../../contexts/DataContext";
-import {
-  AUTHORS_HERO_MAX_IMAGES,
-  DEFAULT_AUTHORS_HERO_IMAGES,
-} from "../../services/authorsHeroModel";
 
 import {
   FaEdit,
@@ -26,13 +21,22 @@ import {
   FaCheckCircle,
   FaExclamationCircle,
   FaInstagram,
+  FaFacebookF,
+  FaLinkedinIn,
   FaImages,
   FaQuoteLeft,
   FaTags,
 } from "react-icons/fa";
+import { FaXTwitter } from "react-icons/fa6";
 
 import ImageUpload from "../../components/ImageUpload/ImageUpload";
 import { normalizeHeroDisplayOrder } from "../../utils/featuredBooks";
+import {
+  SOCIAL_PLATFORMS,
+  normalizeSocialLinks,
+  sanitizeSocialLinks,
+  validateSocialLinks,
+} from "../../utils/socialLinks";
 import GenresManager from "./GenresManager";
 
 import "./Admin.css";
@@ -62,11 +66,6 @@ const Admin = () => {
 
     // Homepage hero books (selected on the book documents)
     featuredHeroBooks,
-
-    // Authors page hero images
-    authorsHero,
-    authorsHeroLoading,
-    updateAuthorsHero,
 
     // Homepage genre filters
     genres,
@@ -406,17 +405,6 @@ const Admin = () => {
             }
           >
             <FaTags /> Manage Genres
-          </button>
-
-          <button
-            className={
-              activeTab === "authorsHero"
-                ? "tab-active"
-                : "tab"
-            }
-            onClick={() => setActiveTab("authorsHero")}
-          >
-            <FaImages /> Authors Hero Images
           </button>
 
           <button
@@ -1113,51 +1101,6 @@ const Admin = () => {
               books={books}
               onSave={updateGenres}
             />
-
-          </div>
-        )}
-
-        {/* =========================================================
-            AUTHORS HERO IMAGES
-        ========================================================= */}
-
-        {activeTab === "authorsHero" && (
-          <div className="authors-hero-management">
-
-            <div className="section-header">
-
-              <div>
-
-                <h2>Authors Page Hero Images</h2>
-
-                <p>
-                  Manage the portraits floating on the
-                  right side of the Authors page hero
-                  (/authors). Paste an image URL or upload
-                  an image — saved straight to Firestore,
-                  no Firebase Storage needed. Save to
-                  publish.
-                </p>
-
-              </div>
-
-            </div>
-
-            <div className="hero-manager-card">
-
-              <AuthorsHeroManager
-                authorsHero={authorsHero}
-                authorsHeroLoading={authorsHeroLoading}
-                onSave={async (images) => {
-                  const result = await updateAuthorsHero({
-                    images,
-                  });
-
-                  return result;
-                }}
-              />
-
-            </div>
 
           </div>
         )}
@@ -2677,6 +2620,13 @@ const BookForm = ({
    AUTHOR FORM
 ================================================================ */
 
+const SOCIAL_ICONS = {
+  instagram: FaInstagram,
+  facebook: FaFacebookF,
+  twitter: FaXTwitter,
+  linkedin: FaLinkedinIn,
+};
+
 const AuthorForm = ({
   author,
   onSave,
@@ -2703,6 +2653,12 @@ const AuthorForm = ({
 
       isFeatured:
         author?.isFeatured === true,
+
+      showInAuthorsHero:
+        author?.showInAuthorsHero === true,
+
+      socialLinks:
+        normalizeSocialLinks(author?.socialLinks),
 
     });
 
@@ -2760,6 +2716,16 @@ const AuthorForm = ({
 
     }
 
+    const socialErrors = validateSocialLinks(
+      formData.socialLinks
+    );
+
+    SOCIAL_PLATFORMS.forEach(({ key }) => {
+      if (socialErrors[key]) {
+        newErrors[`social_${key}`] = socialErrors[key];
+      }
+    });
+
     setErrors(newErrors);
 
     return (
@@ -2788,6 +2754,11 @@ const AuthorForm = ({
         books:
           normalizedBooks,
 
+        socialLinks:
+          sanitizeSocialLinks(
+            formData.socialLinks
+          ),
+
       });
 
     }
@@ -2808,6 +2779,35 @@ const AuthorForm = ({
       setErrors((prev) => ({
         ...prev,
         [field]: "",
+      }));
+
+    }
+  };
+
+  const handleSocialChange = (
+    platform,
+    field,
+    value
+  ) => {
+
+    setFormData((prev) => ({
+      ...prev,
+      socialLinks: {
+        ...prev.socialLinks,
+        [platform]: {
+          ...prev.socialLinks[platform],
+          [field]: value,
+        },
+      },
+    }));
+
+    const errorKey = `social_${platform}`;
+
+    if (errors[errorKey]) {
+
+      setErrors((prev) => ({
+        ...prev,
+        [errorKey]: "",
       }));
 
     }
@@ -2984,6 +2984,94 @@ const AuthorForm = ({
 
           </div>
 
+          <div className="form-group social-links-section">
+
+            <div className="social-links-head">
+
+              <h3>Social Media Profiles</h3>
+
+              <p>
+                Enable a platform and add the full profile URL. Only enabled
+                profiles appear on the public author page.
+              </p>
+
+            </div>
+
+            {SOCIAL_PLATFORMS.map(({ key, label, placeholder }) => {
+
+              const SocialIcon = SOCIAL_ICONS[key];
+              const entry = formData.socialLinks[key];
+              const errorKey = `social_${key}`;
+
+              return (
+                <div className="social-link-row" key={key}>
+
+                  <label className="social-link-toggle">
+
+                    <input
+                      type="checkbox"
+                      checked={entry.enabled}
+                      onChange={(e) =>
+                        handleSocialChange(
+                          key,
+                          "enabled",
+                          e.target.checked
+                        )
+                      }
+                    />
+
+                    <span
+                      className="social-link-icon"
+                      aria-hidden="true"
+                    >
+                      <SocialIcon />
+                    </span>
+
+                    <span>{label}</span>
+
+                  </label>
+
+                  {entry.enabled && (
+                    <div className="social-link-input">
+
+                      <input
+                        type="text"
+                        inputMode="url"
+                        autoComplete="url"
+                        spellCheck="false"
+                        value={entry.url}
+                        onChange={(e) =>
+                          handleSocialChange(
+                            key,
+                            "url",
+                            e.target.value
+                          )
+                        }
+                        placeholder={placeholder}
+                        aria-label={`${label} profile URL`}
+                        aria-invalid={
+                          errors[errorKey] ? "true" : "false"
+                        }
+                        className={
+                          errors[errorKey] ? "input-error" : ""
+                        }
+                      />
+
+                      {errors[errorKey] && (
+                        <span className="social-link-error">
+                          {errors[errorKey]}
+                        </span>
+                      )}
+
+                    </div>
+                  )}
+
+                </div>
+              );
+            })}
+
+          </div>
+
           <div className="form-group">
 
             <label className="trusted-active-checkbox">
@@ -3008,6 +3096,34 @@ const AuthorForm = ({
             <small className="testimonial-order-help">
               Enable this to display the author in the Featured Authors
               section on the public website.
+            </small>
+
+          </div>
+
+          <div className="form-group">
+
+            <label className="trusted-active-checkbox">
+
+              <input
+                type="checkbox"
+                checked={formData.showInAuthorsHero}
+                onChange={(e) =>
+                  handleInputChange(
+                    "showInAuthorsHero",
+                    e.target.checked
+                  )
+                }
+              />
+
+              <span>
+                Show as Hero Image on Authors Page
+              </span>
+
+            </label>
+
+            <small className="testimonial-order-help">
+              Enable this option to display this author's profile image in
+              the floating images section of the Authors page Hero.
             </small>
 
           </div>
@@ -3039,302 +3155,6 @@ const AuthorForm = ({
       </div>
 
     </div>
-  );
-};
-
-/* ================================================================
-   AUTHORS PAGE HERO IMAGE MANAGER
-=============================================================== */
-
-const AuthorsHeroManager = ({
-  authorsHero,
-  authorsHeroLoading,
-  onSave,
-}) => {
-
-  const [images, setImages] =
-    useState([]);
-
-  const [saving, setSaving] =
-    useState(false);
-
-  const [savedMsg, setSavedMsg] =
-    useState("");
-
-  const [error, setError] =
-    useState("");
-
-  useEffect(() => {
-
-    if (!authorsHeroLoading) {
-
-      const saved =
-        Array.isArray(authorsHero?.images)
-          ? authorsHero.images
-          : [];
-
-      const urls =
-        saved.length > 0
-          ? saved
-          : DEFAULT_AUTHORS_HERO_IMAGES;
-
-      setImages(urls);
-
-    }
-
-  }, [authorsHero, authorsHeroLoading]);
-
-  const updateImage = (index, url) => {
-
-    setSavedMsg("");
-
-    setImages((prev) =>
-      prev.map((img, i) =>
-        i === index ? url : img
-      )
-    );
-
-  };
-
-  const removeImage = (index) => {
-
-    setSavedMsg("");
-
-    setImages((prev) =>
-      prev.filter((_, i) => i !== index)
-    );
-
-  };
-
-  const addImage = () => {
-
-    setSavedMsg("");
-
-    setImages((prev) =>
-      prev.length >= AUTHORS_HERO_MAX_IMAGES
-        ? prev
-        : [...prev, ""]
-    );
-
-  };
-
-  const handleSave = async (e) => {
-
-    e.preventDefault();
-
-    if (saving) return;
-
-    setSavedMsg("");
-    setError("");
-
-    // Every listed portrait must hold an image URL or an
-    // uploaded data URL before it can be published.
-    if (
-      images.some(
-        (url) => !url || url.trim() === ""
-      )
-    ) {
-      setError(
-        "Each portrait needs an image or an image URL. Fill in or remove the empty slots first."
-      );
-      return;
-    }
-
-    setSaving(true);
-
-    try {
-
-      const result =
-        await onSave(
-          images
-            .filter(
-              (url) =>
-                url &&
-                url.trim() !== ""
-            )
-        );
-
-      if (result?.error) {
-
-        setError(
-          result.error.message ||
-            "Failed to save the authors hero images."
-        );
-
-      } else {
-
-        setSavedMsg(
-          "Authors hero images saved successfully."
-        );
-
-      }
-
-    } catch (err) {
-      setError(
-        err?.message ||
-          "Failed to save the authors hero images."
-      );
-    } finally {
-      setSaving(false);
-    }
-
-  };
-
-  if (authorsHeroLoading) {
-
-    return (
-      <div className="hero-manager-loading">
-        <FaSpinner className="hero-manager-spin" />
-        Loading authors hero images…
-      </div>
-    );
-
-  }
-
-  const atLimit =
-    images.length >= AUTHORS_HERO_MAX_IMAGES;
-
-  return (
-
-    <form
-      onSubmit={handleSave}
-      className="hero-manager-form"
-    >
-
-      <p className="hero-manager-hint">
-        Up to {AUTHORS_HERO_MAX_IMAGES} portraits, in
-        order, for the floating positions on the right
-        side of the Authors page hero (/authors). Paste
-        an image URL or upload one, remove any portrait
-        you do not want, then Save. If none are left the
-        default portraits are used again.
-      </p>
-
-      <div className="hero-slots">
-
-        {images.map((url, index) => (
-
-            <div
-              className="hero-slot"
-              key={`authors-hero-${index}`}
-            >
-
-              <div className="hero-slot-header">
-
-                <h3>
-                  Portrait {index + 1}
-                </h3>
-
-                <span>
-                  Position {index + 1} / {AUTHORS_HERO_MAX_IMAGES}
-                </span>
-
-              </div>
-
-              <ImageUpload
-                compact
-                label=""
-                showRemove={false}
-                value={url}
-                onChange={(value) =>
-                  updateImage(index, value)
-                }
-                disabled={saving}
-                placeholder="https://example.com/author.jpg"
-              />
-
-              <div className="ahero-card-actions">
-
-                <button
-                  type="button"
-                  className="hero-slot-clear"
-                  onClick={() =>
-                    removeImage(index)
-                  }
-                  disabled={saving}
-                >
-                  <FaTrash /> Remove
-                </button>
-
-              </div>
-
-            </div>
-
-        ))}
-
-        {images.length === 0 && (
-
-          <div className="ahero-empty">
-
-            <FaImages />
-
-            <span>
-              No portraits configured — the default
-              portraits stay in use until you add one.
-            </span>
-
-          </div>
-
-        )}
-
-      </div>
-
-      {error && (
-
-        <div className="hero-manager-msg error">
-          <FaExclamationCircle />
-
-          {" "}
-
-          {error}
-        </div>
-
-      )}
-
-      {savedMsg && (
-
-        <div className="hero-manager-msg success">
-          <FaCheckCircle />
-
-          {" "}
-
-          {savedMsg}
-        </div>
-
-      )}
-
-      <div className="hero-manager-actions">
-
-        <button
-          type="button"
-          className="add-btn"
-          onClick={() => addImage()}
-          disabled={saving || atLimit}
-        >
-          <FaPlus /> Add Image
-        </button>
-
-        <button
-          type="submit"
-          className="save-btn"
-          disabled={saving}
-        >
-
-          {saving ? (
-            <>
-              <FaSpinner className="hero-manager-spin" />
-              Saving…
-            </>
-          ) : (
-            "Save Changes"
-          )}
-
-        </button>
-
-      </div>
-
-    </form>
-
   );
 };
 

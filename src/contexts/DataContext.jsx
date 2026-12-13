@@ -53,9 +53,8 @@ import {
 } from "../services/heroModel";
 
 import {
-  authorsHeroDocRef,
-  normalizeAuthorsHero,
-  updateAuthorsHero as updateAuthorsHeroDoc,
+  getLegacyAuthorsHeroImages,
+  legacyAuthorsHeroDocRef,
 } from "../services/authorsHeroModel";
 
 import {
@@ -96,7 +95,6 @@ export function DataProvider({ children }) {
   const [blogs, setBlogs] = useState([]);
   const [legacyHeroBookIds, setLegacyHeroBookIds] =
     useState([]);
-  const [authorsHero, setAuthorsHero] = useState(null);
 
   // Genre configuration. Until the `genres` document exists, the list is
   // derived from the genre values already present on books.
@@ -122,8 +120,6 @@ export function DataProvider({ children }) {
     useState(null);
   const [booksListenerError, setBooksListenerError] =
     useState(null);
-  const [authorsHeroLoading, setAuthorsHeroLoading] =
-    useState(true);
   const [loading, setLoading] = useState(true);
   const [authorsLoading, setAuthorsLoading] =
     useState(true);
@@ -142,8 +138,8 @@ export function DataProvider({ children }) {
   const publicLeadsUnsubscribeRef = useRef(null);
   const blogsUnsubscribeRef = useRef(null);
   const legacyHeroUnsubscribeRef = useRef(null);
-  const authorsHeroUnsubscribeRef = useRef(null);
   const heroMigrationStartedRef = useRef(false);
+  const authorsHeroMigrationStartedRef = useRef(false);
   const genresUnsubscribeRef = useRef(null);
   const trustedAuthorsUnsubscribeRef = useRef(null);
   const testimonialsUnsubscribeRef = useRef(null);
@@ -584,40 +580,6 @@ export function DataProvider({ children }) {
     return () => {
       if (legacyHeroUnsubscribeRef.current) {
         legacyHeroUnsubscribeRef.current();
-      }
-    };
-  }, []);
-
-  // ============================================================
-  // 4B. AUTHORS PAGE HERO
-  // ============================================================
-
-  useEffect(() => {
-    authorsHeroUnsubscribeRef.current = onSnapshot(
-      authorsHeroDocRef(),
-      (snapshot) => {
-        setAuthorsHero(
-          snapshot.exists()
-            ? normalizeAuthorsHero(snapshot)
-            : null
-        );
-
-        setAuthorsHeroLoading(false);
-      },
-      (error) => {
-        console.error(
-          "❌ Authors hero listener error:",
-          error
-        );
-
-        setAuthorsHero(null);
-        setAuthorsHeroLoading(false);
-      }
-    );
-
-    return () => {
-      if (authorsHeroUnsubscribeRef.current) {
-        authorsHeroUnsubscribeRef.current();
       }
     };
   }, []);
@@ -1365,6 +1327,117 @@ export function DataProvider({ children }) {
     []
   );
 
+  // The retired "Authors Hero Images" manager saved portraits in a separate
+  // hero/authorsHero document. Copy each saved portrait onto the matching
+  // author document as showInAuthorsHero: true the first time an authenticated
+  // admin opens the app, then remove the obsolete document so an author that
+  // is later unchecked is never silently re-enabled.
+  useEffect(() => {
+    if (authorsHeroMigrationStartedRef.current) return;
+    if (!currentUser) return;
+    if (!auth.currentUser || auth.currentUser.isAnonymous) return;
+    if (authorsLoading) return;
+    if (!Array.isArray(authors) || authors.length === 0) return;
+    if (authors.some((author) => author?.showInAuthorsHero === true)) return;
+
+    authorsHeroMigrationStartedRef.current = true;
+
+    const migrate = async () => {
+      try {
+        const snapshot = await getDoc(legacyAuthorsHeroDocRef());
+        const legacyImages = getLegacyAuthorsHeroImages(snapshot);
+
+        if (legacyImages.length === 0) return;
+
+        const authorsById = new Map(
+          authors
+            .filter((author) => author && author.id != null)
+            .map((author) => [String(author.id), author])
+        );
+
+        const targets = new Map();
+        let unmatched = 0;
+
+        legacyImages.forEach((image) => {
+          // Uploaded/remote URLs match the author's own photo so custom
+          // portraits migrate too.
+          let author = authors.find(
+            (candidate) =>
+              candidate?.photo === image || candidate?.image === image
+          );
+
+          // The bundled seed portraits map 1:1 onto the static author list:
+          // /seed-blog/author1.png → first seeded author, etc.
+          if (!author) {
+            const match = /^\/seed-blog\/author(\d+)\.png$/i.exec(image);
+            const seedAuthor = match
+              ? initialAuthors[Number(match[1]) - 1]
+              : null;
+
+            author = seedAuthor
+              ? authorsById.get(String(seedAuthor.id))
+              : null;
+          }
+
+          if (author) targets.set(String(author.id), author);
+          else unmatched += 1;
+        });
+
+        if (targets.size === 0) {
+          console.warn(
+            "⚠️ Legacy authors hero selection had no matching author documents; nothing migrated.",
+            legacyImages
+          );
+          return;
+        }
+
+        const results = await Promise.allSettled(
+          Array.from(targets.values()).map((author) =>
+            updateAuthor(author.id, {
+              showInAuthorsHero: true,
+            })
+          )
+        );
+
+        const failures = results.filter(
+          (result) => result.status === "rejected"
+        );
+
+        if (failures.length > 0) {
+          console.error(
+            `❌ Authors hero migration failed for ${failures.length} of ${results.length} authors.`,
+            failures.map((failure) => failure.reason)
+          );
+          return;
+        }
+
+        console.log(
+          `✅ Migrated ${targets.size} authors hero portrait(s) onto author documents.`
+        );
+
+        if (unmatched > 0) {
+          console.warn(
+            `⚠️ ${unmatched} legacy authors hero portrait(s) had no matching author and were left in the legacy document.`
+          );
+          return;
+        }
+
+        await deleteDoc(legacyAuthorsHeroDocRef());
+
+        console.log(
+          "🧹 Removed the retired authors hero document after migration."
+        );
+      } catch (error) {
+        console.error(
+          "❌ Authors hero migration failed:",
+          error
+        );
+      }
+    };
+
+    migrate();
+  }, [currentUser, authorsLoading, authors, updateAuthor]);
+
   const deleteAuthor = useCallback(
     async (id) => {
       try {
@@ -1585,36 +1658,6 @@ export function DataProvider({ children }) {
       } catch (error) {
         console.error(
           "❌ Delete blog failed (admin only):",
-          error.message
-        );
-
-        return {
-          error,
-        };
-      }
-    },
-    []
-  );
-
-  // ============================================================
-  // 12. AUTHORS PAGE HERO
-  // ============================================================
-
-  const updateAuthorsHero = useCallback(
-    async (data) => {
-      try {
-        await updateAuthorsHeroDoc(data);
-
-        console.log(
-          "✅ Authors hero images updated"
-        );
-
-        return {
-          error: null,
-        };
-      } catch (error) {
-        console.error(
-          "❌ Update authors hero images failed (admin only):",
           error.message
         );
 
@@ -2318,7 +2361,6 @@ export function DataProvider({ children }) {
     authors,
     leads,
     blogs,
-    authorsHero,
 
     // Homepage hero books (selected on the book documents, in order)
     featuredHeroBooks,
@@ -2339,7 +2381,6 @@ export function DataProvider({ children }) {
 
     featuredHeroBooksLoading,
     featuredHeroBooksError,
-    authorsHeroLoading,
     genresLoading,
     genresError,
     loading,
@@ -2382,12 +2423,6 @@ export function DataProvider({ children }) {
     createBlogDoc,
     updateBlogDoc,
     deleteBlogDoc,
-
-    // ----------------------------------------------------------
-    // Authors Page Hero
-    // ----------------------------------------------------------
-
-    updateAuthorsHero,
 
     // ----------------------------------------------------------
     // Genre Filters

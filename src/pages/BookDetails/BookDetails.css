@@ -76,6 +76,72 @@
   margin: 0.2rem 0;
 }
 
+/* Author name(s) + clickable profile links */
+.book-details-info .book-authors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.65rem;
+  font-weight: 500;
+}
+
+.book-authors-label {
+  font-weight: 600;
+  color: #222;
+}
+
+.book-authors-list {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.75rem;
+}
+
+.book-author-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.15rem 0.5rem 0.15rem 0.15rem;
+  border: 1px solid #f1e0e1;
+  border-radius: 999px;
+  background: #fffaf4;
+  color: #123a5c;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.book-author-link:hover {
+  color: #df9200;
+  background: #fff;
+  border-color: #df9200;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(18, 58, 92, 0.1);
+}
+
+.book-author-link:hover .book-author-name {
+  text-decoration: underline;
+}
+
+.book-author-avatar {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #fbe4e6;
+}
+
+.book-author-static {
+  font-weight: 600;
+  color: #444;
+}
+
 .book-details-info .genre, .book-details-info .year {
   font-size: 1rem;
   color: #666;
@@ -189,6 +255,10 @@
   .book-details-info {
     text-align: center;
     align-items: center;
+  }
+
+  .book-details-info .book-authors {
+    justify-content: center;
   }
 
   .book-details-cover-wrap,

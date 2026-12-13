@@ -1,18 +1,71 @@
-import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useMemo } from "react";
+import {
+  useParams,
+  useNavigate,
+  useLocation,
+} from "react-router-dom";
 import { FaBookOpen, FaQuoteLeft } from "react-icons/fa";
 import { useData } from "../../contexts/DataContext";
+import BookCard from "../../components/BookCard/BookCard";
+import AuthorSocialLinks from "../../components/AuthorSocialLinks/AuthorSocialLinks";
+import { bookBelongsToAuthor } from "../../utils/authorBooks";
 import { NO_PHOTO_PLACEHOLDER } from "../../utils/coverPlaceholder";
 import "./AuthorDetails.css";
 
 export default function AuthorDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
-  
-  const { authors, authorsLoading, getAuthorPhoto } = useData(); // Removed deleteAuthor
-  
-  const author = authors.find((a) => String(a.id) === id);
-  
+  const location = useLocation();
+
+  const {
+    authors,
+    authorsLoading,
+    books,
+    getAuthorPhoto,
+    getBookCover,
+  } = useData();
+
+  const author = useMemo(
+    () => authors.find((a) => String(a.id) === id),
+    [authors, id]
+  );
+
+  // Filter the already-loaded live books array; no extra listeners or
+  // per-author Firestore reads. Recomputes only when books/authors change.
+  const authorBooks = useMemo(() => {
+    if (!author) return [];
+
+    return books.filter((book) =>
+      bookBelongsToAuthor(book, author)
+    );
+  }, [books, author]);
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleBookNav = (e, path) => {
+    // Preserve normal browser behaviour for new-tab / modified clicks.
+    if (
+      e.metaKey ||
+      e.ctrlKey ||
+      e.shiftKey ||
+      e.altKey ||
+      e.button !== 0
+    ) {
+      return;
+    }
+
+    e.preventDefault();
+
+    if (location.pathname === path) {
+      scrollToTop();
+    } else {
+      navigate(path);
+      setTimeout(scrollToTop, 300);
+    }
+  };
+
   if (!author) {
     if (authorsLoading) {
       return (
@@ -52,17 +105,10 @@ export default function AuthorDetails() {
     );
   }
 
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
   const handleBack = () => {
     navigate("/authors");
     setTimeout(scrollToTop, 200);
   };
-
-  // ✅ FIXED: SAFE ARRAY CHECK
-  const authorBooks = Array.isArray(author.books) ? author.books : [];
 
   return (
     <div className="author-details">
@@ -95,23 +141,36 @@ export default function AuthorDetails() {
         </div>
       </div>
 
-      {/* Books */}
+      {/* Books published by this author, resolved from the live book data */}
       <div className="author-books">
-        <h2>
-          <FaBookOpen /> Books by {author.name}
-        </h2>
+        <div className="author-books-head">
+          <span className="author-books-eyebrow">
+            <FaBookOpen /> Published Works
+          </span>
+          <h2>Books Published by {author.name}</h2>
+        </div>
+
         {authorBooks.length > 0 ? (
-          <ul>
+          <div className="author-books-grid">
             {authorBooks.map((book, index) => (
-              <li key={index}>{book}</li>
+              <BookCard
+                key={book.id ?? `${author.id}-${index}`}
+                book={book}
+                index={index}
+                cover={getBookCover(book)}
+                handleNavClick={handleBookNav}
+              />
             ))}
-          </ul>
+          </div>
         ) : (
-          <p style={{ color: '#666', fontStyle: 'italic' }}>
-            No books listed for this author yet.
+          <p className="author-books-empty">
+            No books published by this author yet. Please check back soon.
           </p>
         )}
       </div>
+
+      {/* Enabled social profiles only; renders nothing when unavailable. */}
+      <AuthorSocialLinks author={author} />
 
       {/* Quote */}
       {author.quote && (
