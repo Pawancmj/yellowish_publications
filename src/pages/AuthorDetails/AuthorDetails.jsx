@@ -3,10 +3,10 @@ import {
   useParams,
   useNavigate,
   useLocation,
+  Link,
 } from "react-router-dom";
-import { FaBookOpen, FaQuoteLeft } from "react-icons/fa";
+import { FaQuoteLeft } from "react-icons/fa";
 import { useData } from "../../contexts/DataContext";
-import BookCard from "../../components/BookCard/BookCard";
 import AuthorSocialLinks from "../../components/AuthorSocialLinks/AuthorSocialLinks";
 import { bookBelongsToAuthor } from "../../utils/authorBooks";
 import { NO_PHOTO_PLACEHOLDER } from "../../utils/coverPlaceholder";
@@ -22,7 +22,6 @@ export default function AuthorDetails() {
     authorsLoading,
     books,
     getAuthorPhoto,
-    getBookCover,
   } = useData();
 
   const author = useMemo(
@@ -143,28 +142,40 @@ export default function AuthorDetails() {
 
       {/* Books published by this author, resolved from the live book data */}
       <div className="author-books">
-        <div className="author-books-head">
-          <span className="author-books-eyebrow">
-            <FaBookOpen /> Published Works
-          </span>
-          <h2>Books Published by {author.name}</h2>
-        </div>
+        <h2 className="author-books-title">Published Books</h2>
 
         {authorBooks.length > 0 ? (
-          <div className="author-books-grid">
-            {authorBooks.map((book, index) => (
-              <BookCard
-                key={book.id ?? `${author.id}-${index}`}
-                book={book}
-                index={index}
-                cover={getBookCover(book)}
-                handleNavClick={handleBookNav}
-              />
-            ))}
-          </div>
+          <ul className="author-books-list">
+            {authorBooks.map((book, index) => {
+              const title = book.title || "Untitled Book";
+              const path =
+                book?.id !== undefined && book?.id !== null && String(book.id).trim() !== ""
+                  ? `/book/${book.id}`
+                  : null;
+
+              return (
+                <li
+                  key={book.id ?? `${author.id}-book-${index}`}
+                  className="author-books-item"
+                >
+                  {path ? (
+                    <Link
+                      to={path}
+                      className="author-book-link"
+                      onClick={(e) => handleBookNav(e, path)}
+                    >
+                      {title}
+                    </Link>
+                  ) : (
+                    <span className="author-book-title-plain">{title}</span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
         ) : (
           <p className="author-books-empty">
-            No books published by this author yet. Please check back soon.
+            No books published by this author yet.
           </p>
         )}
       </div>
