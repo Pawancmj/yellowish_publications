@@ -1,0 +1,28 @@
+﻿.admin-rte {
+  border: 1px solid #d7dde5;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.admin-rte.is-disabled {
+  opacity: 0.75;
+}
+
+.admin-rte .tox-tinymce {
+  border: 0;
+  border-radius: 0;
+}
+
+.admin-rte .tox .tox-toolbar__primary {
+  background: #faf7f2;
+}
+
+.admin-rte .tox .tox-statusbar {
+  border-top: 1px solid #e6e1d9;
+}
+
+.admin-rte:focus-within {
+  border-color: #df9200;
+  box-shadow: 0 0 0 3px rgba(223, 146, 0, 0.12);
+}

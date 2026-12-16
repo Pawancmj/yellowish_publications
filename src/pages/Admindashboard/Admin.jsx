@@ -30,6 +30,7 @@ import {
 import { FaXTwitter } from "react-icons/fa6";
 
 import ImageUpload from "../../components/ImageUpload/ImageUpload";
+import AdminRichTextEditor from "../../components/AdminRichTextEditor/AdminRichTextEditor";
 import { normalizeHeroDisplayOrder } from "../../utils/featuredBooks";
 import {
   SOCIAL_PLATFORMS,
@@ -37,6 +38,7 @@ import {
   sanitizeSocialLinks,
   validateSocialLinks,
 } from "../../utils/socialLinks";
+import { toEditorHtml, richTextPreview } from "../../utils/sanitizeHtml";
 import GenresManager from "./GenresManager";
 
 import "./Admin.css";
@@ -985,7 +987,7 @@ const Admin = () => {
 
                       {post.caption && (
                         <p className="trusted-caption">
-                          {post.caption}
+                          {richTextPreview(post.caption, 140)}
                         </p>
                       )}
 
@@ -1177,7 +1179,7 @@ const Admin = () => {
                           </td>
 
                           <td className="testimonial-message-cell">
-                            {testimonial.message}
+                            {richTextPreview(testimonial.message, 120)}
                           </td>
 
                           <td>
@@ -1781,17 +1783,14 @@ const TrustedAuthorForm = ({
               Caption
             </label>
 
-            <textarea
+            <AdminRichTextEditor
               value={formData.caption}
-              onChange={(e) =>
-                handleInputChange(
-                  "caption",
-                  e.target.value
-                )
+              onChange={(value) =>
+                handleInputChange("caption", value)
               }
-              rows="4"
               placeholder="Optional caption"
               disabled={saving}
+              height={180}
             />
 
           </div>
@@ -2010,7 +2009,7 @@ const BookForm = ({
       book?.customBadge || "",
 
     description:
-      book?.description || "",
+      toEditorHtml(book?.description || ""),
 
     showInHomepageHero:
       initialHeroSelected,
@@ -2503,16 +2502,13 @@ const BookForm = ({
               Description
             </label>
 
-            <textarea
+            <AdminRichTextEditor
               value={formData.description}
-              onChange={(e) =>
-                handleInputChange(
-                  "description",
-                  e.target.value
-                )
+              onChange={(value) =>
+                handleInputChange("description", value)
               }
-              rows="4"
               placeholder="Enter book description..."
+              height={280}
             />
 
           </div>
@@ -2646,7 +2642,7 @@ const AuthorForm = ({
         author?.photo || "",
 
       bio:
-        author?.bio || "",
+        toEditorHtml(author?.bio || ""),
 
       books:
         author?.books || [],
@@ -2946,16 +2942,13 @@ const AuthorForm = ({
               Biography
             </label>
 
-            <textarea
+            <AdminRichTextEditor
               value={formData.bio}
-              onChange={(e) =>
-                handleInputChange(
-                  "bio",
-                  e.target.value
-                )
+              onChange={(value) =>
+                handleInputChange("bio", value)
               }
-              rows="4"
               placeholder="Tell us about the author..."
+              height={280}
             />
 
           </div>
@@ -3175,7 +3168,7 @@ const TestimonialForm = ({
   const [formData, setFormData] = useState({
     name: testimonial?.name || "",
     designation: testimonial?.designation || "",
-    message: testimonial?.message || "",
+    message: toEditorHtml(testimonial?.message || ""),
     image: testimonial?.image || "",
     order:
       testimonial?.order !== undefined &&
@@ -3300,15 +3293,12 @@ const TestimonialForm = ({
           {/* MESSAGE */}
           <div className="form-group">
             <label>Testimonial Message *</label>
-            <textarea
+            <AdminRichTextEditor
               value={formData.message}
-              onChange={(e) =>
-                handleInputChange("message", e.target.value)
-              }
-              rows="4"
+              onChange={(value) => handleInputChange("message", value)}
               placeholder="What the author says about Yellowish Publication"
               disabled={saving}
-              required
+              height={220}
             />
           </div>
 

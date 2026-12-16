@@ -9,6 +9,7 @@ import { FaQuoteLeft } from "react-icons/fa";
 import { useData } from "../../contexts/DataContext";
 import AuthorSocialLinks from "../../components/AuthorSocialLinks/AuthorSocialLinks";
 import { bookBelongsToAuthor } from "../../utils/authorBooks";
+import { normalizeRichTextHtml } from "../../utils/sanitizeHtml";
 import { NO_PHOTO_PLACEHOLDER } from "../../utils/coverPlaceholder";
 import "./AuthorDetails.css";
 
@@ -38,6 +39,11 @@ export default function AuthorDetails() {
       bookBelongsToAuthor(book, author)
     );
   }, [books, author]);
+
+  const bioHtml = useMemo(
+    () => normalizeRichTextHtml(author?.bio || ""),
+    [author?.bio]
+  );
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -131,7 +137,13 @@ export default function AuthorDetails() {
         <div className="author-info">
           <h1>{author.name}</h1>
           <p className="genre">{author.genre || "Various Genres"}</p>
-          <p>{author.bio || "No biography available."}</p>
+          <div className="author-bio rich-text-content">
+            {bioHtml ? (
+              <div dangerouslySetInnerHTML={{ __html: bioHtml }} />
+            ) : (
+              <p>No biography available.</p>
+            )}
+          </div>
           {author.updatedAt && (
             <p className="updated" style={{ fontSize: '14px', color: '#666' }}>
               Last Updated: {new Date(author.updatedAt.seconds * 1000).toLocaleDateString()}

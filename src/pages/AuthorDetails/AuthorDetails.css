@@ -142,3 +142,27 @@
     font-size: 1.4rem;
   }
 }
+
+.author-bio.rich-text-content {
+  color: #444;
+  line-height: 1.75;
+}
+
+.author-bio.rich-text-content p,
+.author-bio.rich-text-content ul,
+.author-bio.rich-text-content ol,
+.author-bio.rich-text-content h1,
+.author-bio.rich-text-content h2,
+.author-bio.rich-text-content h3 {
+  margin: 0 0 0.9rem;
+}
+
+.author-bio.rich-text-content ul,
+.author-bio.rich-text-content ol {
+  padding-left: 1.4rem;
+}
+
+.author-bio.rich-text-content a {
+  color: #1a56db;
+  text-decoration: underline;
+}

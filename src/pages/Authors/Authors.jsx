@@ -1,6 +1,6 @@
-import { useState, useEffect, useMemo } from "react";
+﻿import { useState, useEffect, useMemo } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion } from "framer-motion"; // eslint-disable-line no-unused-vars
 import {
   FaPen,
   FaSearch,
@@ -13,6 +13,7 @@ import {
 } from "react-icons/fa";
 import { useData } from "../../contexts/DataContext";
 import { NO_PHOTO_PLACEHOLDER } from "../../utils/coverPlaceholder";
+import { stripHtml } from "../../utils/sanitizeHtml";
 
 import author1 from "../../assets/author1.webp";
 import author2 from "../../assets/author2.webp";
@@ -57,10 +58,11 @@ const staggerWrap = {
 };
 
 function AuthorBio({ bio }) {
-  const text = bio
-    ? bio.split(".").slice(0, 2).join(".") + "."
+  const text = stripHtml(bio || "");
+  const preview = text
+    ? (text.length > 180 ? `${text.slice(0, 177).trimEnd()}...` : text)
     : "A talented author published with Yellowish Publication.";
-  return <>{text}</>;
+  return <>{preview}</>;
 }
 
 // Number of Featured Authors portraits that sit in the first row of the
@@ -631,3 +633,4 @@ export default function Authors() {
     </div>
   );
 }
+

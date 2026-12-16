@@ -295,3 +295,49 @@
     white-space: normal;
   }
 }
+
+.rich-text-content {
+  line-height: 1.75;
+  color: #333;
+}
+
+.rich-text-content > *:first-child {
+  margin-top: 0;
+}
+
+.rich-text-content > *:last-child {
+  margin-bottom: 0;
+}
+
+.rich-text-content p,
+.rich-text-content ul,
+.rich-text-content ol,
+.rich-text-content blockquote,
+.rich-text-content h1,
+.rich-text-content h2,
+.rich-text-content h3 {
+  margin: 0 0 0.9rem;
+}
+
+.rich-text-content h1,
+.rich-text-content h2,
+.rich-text-content h3 {
+  color: #1a2e3b;
+  line-height: 1.25;
+}
+
+.rich-text-content ul,
+.rich-text-content ol {
+  padding-left: 1.4rem;
+}
+
+.rich-text-content a {
+  color: #0f63d6;
+  text-decoration: underline;
+}
+
+.rich-text-content blockquote {
+  border-left: 4px solid #df9200;
+  padding-left: 1rem;
+  color: #555;
+}

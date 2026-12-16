@@ -3,6 +3,7 @@ import { Link, useParams, useNavigate } from "react-router-dom";
 import { useData } from "../../contexts/DataContext";
 import { FaWhatsapp } from "react-icons/fa";
 import { resolveBookAuthors } from "../../utils/authorBooks";
+import { normalizeRichTextHtml } from "../../utils/sanitizeHtml";
 import {
   NO_COVER_PLACEHOLDER,
   NO_PHOTO_PLACEHOLDER,
@@ -27,6 +28,11 @@ export default function BookDetails() {
   const bookAuthors = useMemo(
     () => (book ? resolveBookAuthors(book, authors) : []),
     [book, authors]
+  );
+
+  const descriptionHtml = useMemo(
+    () => normalizeRichTextHtml(book?.description || ""),
+    [book?.description]
   );
 
   // Loading state while data loads
@@ -183,7 +189,14 @@ export default function BookDetails() {
         {book.year && <p className="year">Published: {book.year}</p>}
 
         <div className="description">
-          {book.description || "No description available."}
+          {descriptionHtml ? (
+            <div
+              className="rich-text-content"
+              dangerouslySetInnerHTML={{ __html: descriptionHtml }}
+            />
+          ) : (
+            <p>No description available.</p>
+          )}
         </div>
 
         <p className="price">₹{book.price || 0}</p>

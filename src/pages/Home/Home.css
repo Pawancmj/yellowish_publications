@@ -2282,3 +2282,25 @@
 .feature-card {
   padding: 10px 35px;
 }
+.t-quote.rich-text-content p,
+.t-quote.rich-text-content ul,
+.t-quote.rich-text-content ol,
+.t-quote.rich-text-content h1,
+.t-quote.rich-text-content h2,
+.t-quote.rich-text-content h3 {
+  margin: 0 0 0.65rem;
+}
+
+.t-quote.rich-text-content > *:last-child {
+  margin-bottom: 0;
+}
+
+.t-quote.rich-text-content ul,
+.t-quote.rich-text-content ol {
+  padding-left: 1.2rem;
+}
+
+.t-quote.rich-text-content a {
+  color: #1a56db;
+  text-decoration: underline;
+}
