@@ -241,7 +241,7 @@ export default function Hero() {
             role="status"
             aria-live="polite"
           >
-            <strong>Loading featured books…</strong>
+            <strong>Loading featured books...</strong>
           </div>
         ) : bookCount === 0 ? (
           <div

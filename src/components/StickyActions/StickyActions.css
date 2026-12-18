@@ -1,4 +1,4 @@
-/* Sticky WhatsApp + Enquiry action buttons — shared across every page.
+/* Sticky WhatsApp + Enquiry action buttons - shared across every page.
    Fixed to the bottom-right corner, kept compact so they never cover
    primary content, and z-indexed below the navbar/drawer so the mobile
    menu and its backdrop always paint above them. */

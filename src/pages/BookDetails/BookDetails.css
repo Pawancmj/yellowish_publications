@@ -1,4 +1,4 @@
-﻿.book-details {
+.book-details {
   display: flex;
   flex-wrap: wrap;
   gap: 3rem;
@@ -243,7 +243,7 @@
   font-size: 1.2rem;
 }
 
-/* ðŸ“± Mobile view fixes */
+/* Mobile view fixes */
 @media (max-width: 768px) {
   .book-details {
     flex-direction: column;

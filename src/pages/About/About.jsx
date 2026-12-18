@@ -5,7 +5,7 @@ import { useData } from "../../contexts/DataContext";
 import { updatePageMeta, resetPageMeta } from "../../utils/seo";
 import "./About.css";
 
-// Assets — existing publishing / author imagery only.
+// Assets - existing publishing / author imagery only.
 import heroVisual from "../../assets/About.webp";
 import storyImage from "../../assets/Story.webp";
 import testimonialPhoto from "../../assets/author4.webp";
@@ -169,12 +169,12 @@ export default function About() {
   const location = useLocation();
   const { authors, getAuthorPhoto } = useData();
 
-  // SEO — title, description, canonical for the About page.
+  // SEO - title, description, canonical for the About page.
   useEffect(() => {
     updatePageMeta({
       title: "About Us",
       description:
-        "Yellowish Publication helps authors transform ideas and manuscripts into professionally edited, designed, published and distributed books — reaching readers across 150+ countries.",
+        "Yellowish Publication helps authors transform ideas and manuscripts into professionally edited, designed, published and distributed books - reaching readers across 150+ countries.",
       canonical: "/about",
       keywords:
         "about yellowish publication, book publishing company, self publishing, manuscript to book, publishing services",
@@ -316,7 +316,7 @@ export default function About() {
 
             <p>
               Yellowish Publication was built with a simple
-              purpose — to help authors turn their ideas into
+              purpose - to help authors turn their ideas into
               books that connect with readers.
             </p>
 

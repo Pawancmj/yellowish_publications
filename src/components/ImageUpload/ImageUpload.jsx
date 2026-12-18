@@ -2,11 +2,11 @@
 // authors, blog featured image, inline blog images, authors-hero portraits).
 //
 // Supports BOTH:
-//   1. Direct upload — the file is validated (type + size), downscaled and
+//   1. Direct upload - the file is validated (type + size), downscaled and
 //      compressed by `fileToDataUrl`, then stored as a base64 data URL right
 //      in the existing Firestore image field (no Firebase Storage, no paid
-//      plan needed — Storage requires Blaze since Feb 2026).
-//   2. URL paste — the input stays available so URL-based records keep
+//      plan needed - Storage requires Blaze since Feb 2026).
+//   2. URL paste - the input stays available so URL-based records keep
 //      working exactly as before.
 //
 // Always shows a preview, loading state, error messages, and Remove/Replace.
@@ -32,9 +32,9 @@ const MAX_ENCODED_CHARS = 900 * 1024; // stays under Firestore's 1MB doc limit
 const TYPE_ERROR =
   "Please choose a JPG, JPEG, PNG or WEBP image file.";
 const SIZE_ERROR =
-  "This image is too large — please choose a file under 10 MB.";
+  "This image is too large - please choose a file under 10 MB.";
 const ENCODED_ERROR =
-  "This image is still too large after processing — please choose a smaller image.";
+  "This image is still too large after processing - please choose a smaller image.";
 
 export default function ImageUpload({
   value = "",
@@ -127,7 +127,7 @@ export default function ImageUpload({
   const urlPlaceholder =
     placeholder ||
     (isDataUrl
-      ? "Uploaded image — paste a URL to replace it"
+      ? "Uploaded image - paste a URL to replace it"
       : "https://example.com/image.jpg");
 
   return (
@@ -152,7 +152,7 @@ export default function ImageUpload({
           />
         ) : value ? (
           <span className="image-upload-preview-failed">
-            Couldn't load a preview — check that the link is a
+            Couldn't load a preview - check that the link is a
             direct, public image URL.
           </span>
         ) : (
@@ -165,7 +165,7 @@ export default function ImageUpload({
         {busy ? (
           <div className="image-upload-busy">
             <FaSpinner className="image-upload-spin" />
-            <span>Processing image…</span>
+            <span>Processing image...</span>
           </div>
         ) : null}
       </div>

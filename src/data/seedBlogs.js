@@ -1,4 +1,4 @@
-// Seed blogs — converts the (previously hardcoded) blog posts into
+// Seed blogs - converts the (previously hardcoded) blog posts into
 // Firestore-ready documents on first run. After seeding, the database is the
 // single source of truth; no React component imports these posts.
 //

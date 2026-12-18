@@ -1,4 +1,4 @@
-﻿import DOMPurify from "dompurify";
+import DOMPurify from "dompurify";
 
 // Sanitize admin-authored rich text before rendering on public pages.
 // Keeps normal formatting and safe links; strips scripts/event handlers/unsafe URLs.

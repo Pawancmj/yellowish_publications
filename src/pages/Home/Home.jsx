@@ -1,4 +1,4 @@
-﻿import { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useData } from "../../contexts/DataContext";
 import "./Home.css";
@@ -196,7 +196,7 @@ function genreCategoryKey(value) {
 }
 
 
-// âœ… FIXED â€” uses real imported logos, no broken DISTRIBUTION/rotate code
+// Uses real imported logos for distribution channels.
 const DISTRIBUTION_CHANNELS = [
   { name: "Flipkart", logo: flipkartLogo, desc: "Shop our books on Flipkart", link: "#" },
   { name: "Apple Books", logo: appleBooksLogo, desc: "Available on Apple Books", link: "#" },
@@ -217,7 +217,7 @@ const REVIEW_HIGHLIGHTS = [
   {
     name: "Sneh Tripathi",
     rating: 5,
-    quote: "They took care of everything â€” design, printing, and distribution. Highly recommend!",
+    quote: "They took care of everything  -  design, printing, and distribution. Highly recommend!",
     photo: author5,
   },
   {
@@ -292,8 +292,6 @@ export default function Home() {
   // baaki code...
 
   const [activeCategory, setActiveCategory] = useState(ALL_BOOKS_LABEL);
-
-  //  Distribution carousel hooks â€” added here, inside the component
 const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -383,19 +381,19 @@ const scrollToTop = () => {
     const language = e.target.user_language.value;
 
     if (!name) {
-      alert("âš ï¸ Please enter your name!");
+      alert("Please enter your name!");
       return;
     }
     if (!email) {
-      alert("âš ï¸ Please enter your email!");
+      alert("Please enter your email!");
       return;
     }
     if (!phone) {
-      alert("âš ï¸ Please enter your phone number!");
+      alert("Please enter your phone number!");
       return;
     }
     if (!validatePhone(phone)) {
-      alert("âš ï¸ Phone number must be exactly 10 digits (e.g., 9876543210)");
+      alert("Phone number must be exactly 10 digits (e.g., 9876543210)");
       return;
     }
 
@@ -409,21 +407,21 @@ const scrollToTop = () => {
         type: "contact",
         status: "new",
       });
-      alert("âœ… Thank you for contacting Yellowish Publication! We'll get back to you soon.");
+      alert(" Thank you for contacting Yellowish Publication! We'll get back to you soon.");
       e.target.reset();
       e.target.user_language.value = "";
     } catch (error) {
       console.error(error);
-      alert("âŒ Something went wrong. Please try again!");
+      alert("Something went wrong. Please try again!");
     }
   };
 
   return (
     <div className="home-page">
-      {/* Section 2 â€” Hero */}
+      {/* Section 2 - Hero */}
       <Hero />
 
-      {/* Section 3 â€” Features Grid */}
+      {/* Section 3 - Features Grid */}
       <section className="features-section">
         <div className="container">
           <div className="features-grid">
@@ -445,7 +443,7 @@ const scrollToTop = () => {
         </div>
       </section>
 
-      {/* Section 5 â€” Call-to-Action / Lead Form */}
+      {/* Section 5 - Call-to-Action / Lead Form */}
       <section className="cta-section">
         <div className="cta-decor" aria-hidden="true">
           <div className="cta-blob-left">
@@ -520,7 +518,7 @@ const scrollToTop = () => {
         </div>
       </section>
 
-      {/* Section 6 â€” Books Published Gallery */}
+      {/* Section 6 - Books Published Gallery */}
       <section className="books-section">
         <div className="container">
           <div className="section-head">
@@ -545,8 +543,8 @@ const scrollToTop = () => {
                 onClick={() => scrollGallery(-1)}
                 aria-label="Previous books"
               >
-                â€¹
-              </button>
+                <span aria-hidden="true">&#8249;</span>
+                <span aria-hidden="true">&#8249;</span></button>
 
               <div className="books-gallery" ref={galleryRef}>
                 {filteredGallery.map((book) => {
@@ -589,8 +587,8 @@ const scrollToTop = () => {
                 onClick={() => scrollGallery(1)}
                 aria-label="Next books"
               >
-                â€º
-              </button>
+                <span aria-hidden="true">&#8250;</span>
+                <span aria-hidden="true">&#8250;</span></button>
             </div>
           ) : (
             <p className="no-books">No books in this category yet. Check back soon!</p>
@@ -598,7 +596,7 @@ const scrollToTop = () => {
         </div>
       </section>
 
-      {/* Section 7 â€” Testimonials */}
+      {/* Section 7 - Testimonials */}
       <section className="testimonials-section">
         <div className="container">
           <h2>Loved by Authors Worldwide</h2>
@@ -623,7 +621,7 @@ const scrollToTop = () => {
                 </div>
 
                 <div className="t-body">
-                  <span className="quote-open">â€œ</span>
+                  <span className="quote-open" aria-hidden="true">&ldquo;</span>
                   <div
                     className="t-quote rich-text-content"
                     dangerouslySetInnerHTML={{
@@ -635,14 +633,14 @@ const scrollToTop = () => {
                   <span className="t-role">{t.designation}</span>
                 </div>
 
-                <span className="quote-close">â€</span>
+                <span className="quote-close" aria-hidden="true">&rdquo;</span>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Section 8 â€” Stats */}
+      {/* Section 8 - Stats */}
       <section className="stats-bar">
         <div className="container stats-container">
           {STATS.map((stat) => (
@@ -655,7 +653,7 @@ const scrollToTop = () => {
       </section>
 
 
-      {/* Section 10 â€” Distribution Channels */}
+      {/* Section 10 - Distribution Channels */}
       <section className="distribution-section">
         <div className="distribution-container">
 
@@ -758,3 +756,4 @@ const scrollToTop = () => {
     </div>
   );
 }
+

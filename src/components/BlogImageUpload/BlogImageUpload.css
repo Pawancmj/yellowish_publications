@@ -1,4 +1,4 @@
-﻿/* Featured image input â€” direct upload (base64) OR URL paste.
+/* Featured image input  -  direct upload (base64) OR URL paste.
    Uploads are compressed client-side, so no Firebase Storage is needed. */
 
 .bimg-wrap {

@@ -3,7 +3,7 @@ import { FaWhatsapp, FaEnvelope } from "react-icons/fa";
 import "./StickyActions.css";
 
 // Same business WhatsApp number used across the Footer, Contact and
-// BookDetails pages — keep in sync with those.
+// BookDetails pages - keep in sync with those.
 const WHATSAPP_NUMBER = "919871569192";
 
 const WA_MESSAGE = encodeURIComponent(

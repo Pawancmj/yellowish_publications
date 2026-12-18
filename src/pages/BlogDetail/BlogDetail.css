@@ -1,5 +1,5 @@
-﻿/* ============================================================
-   Blog Detail â€” Yellowish Publication
+/* ============================================================
+   Blog Detail  -  Yellowish Publication
    Premium editorial reading experience.
    Soft cream + pink blobs, generous whitespace, large type.
    Palette: cream #FFFDFC/#FFF9F4, pink #F8C8CF/#FBE4E6/#FCE8E2,
@@ -160,7 +160,7 @@
 }
 
 /* ============================================================
-   Reading progress â€” thin golden line, fixed to the top
+   Reading progress  -  thin golden line, fixed to the top
    ============================================================ */
 .reading-progress {
   position: fixed;
@@ -218,7 +218,7 @@
 }
 
 /* ============================================================
-   Hero â€” reduced height, centered, premium
+   Hero  -  reduced height, centered, premium
    ============================================================ */
 .detail-hero {
   position: relative;
@@ -393,7 +393,7 @@
   color: #fff;
 }
 
-/* Hero figure â€” large, rounded, deep shadow */
+/* Hero figure  -  large, rounded, deep shadow */
 .hero-figure {
   margin: 44px auto 0;
   max-width: 1100px;
@@ -412,7 +412,7 @@
 }
 
 /* ============================================================
-   Reading layout â€” centered 820px article + floating sidebar
+   Reading layout  -  centered 820px article + floating sidebar
    ============================================================ */
 .reading-section {
   background: #fffdfc;
@@ -587,7 +587,7 @@
 }
 
 /* ============================================================
-   Article typography â€” large, airy, premium
+   Article typography  -  large, airy, premium
    ============================================================ */
 .article-body p {
   font-size: 1.15rem;
@@ -677,7 +677,7 @@
   font-weight: 600;
 }
 
-/* Blockquote â€” elegant, gold accent */
+/* Blockquote  -  elegant, gold accent */
 .article-body .article-quote {
   position: relative;
   margin: 2.6rem 0;
@@ -821,7 +821,7 @@
 }
 
 /* ============================================================
-   Author â€” soft glass card
+   Author  -  soft glass card
    ============================================================ */
 .author-section {
   position: relative;
@@ -964,7 +964,7 @@
 }
 
 /* ============================================================
-   Prev / Next â€” minimal text links
+   Prev / Next  -  minimal text links
    ============================================================ */
 .pn-section {
   background: #fffdfc;
@@ -1030,7 +1030,7 @@
 }
 
 /* ============================================================
-   Related â€” premium gradient cards
+   Related  -  premium gradient cards
    ============================================================ */
 .related-section {
   background: linear-gradient(180deg, #fffdfc 0%, #fdf1ef 100%);
@@ -1381,7 +1381,7 @@
 }
 
 /* ============================================================
-   Newsletter â€” soft pink premium section
+   Newsletter  -  soft pink premium section
    ============================================================ */
 .newsletter-cta {
   position: relative;
@@ -1571,7 +1571,7 @@
 }
 
 /* ============================================================
-   Final CTA â€” premium publishing banner
+   Final CTA  -  premium publishing banner
    ============================================================ */
 .final-cta {
   position: relative;
@@ -1614,7 +1614,7 @@
   flex-wrap: wrap;
 }
 
-/* Illustration â€” floating books over a soft blob */
+/* Illustration  -  floating books over a soft blob */
 .final-illustration {
   position: relative;
   height: 400px;

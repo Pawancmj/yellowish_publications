@@ -1084,7 +1084,7 @@ const Admin = () => {
 
                 <p>
                   Genres power the filters in the
-                  homepage “Books Published” section.
+                  homepage "Books Published" section.
                   Only active genres appear on the
                   homepage; deleting a genre never deletes
                   its books or removes them from All Books.
@@ -1411,7 +1411,7 @@ const Admin = () => {
    IMPORTANT:
    Uses an image URL (matches DataContext's
    addTrustedAuthorPost / updateTrustedAuthorPost,
-   which store imageUrl directly in Firestore —
+   which store imageUrl directly in Firestore -—
    no Firebase Storage upload involved).
 ================================================================ */
 
@@ -1515,7 +1515,7 @@ const TrustedAuthorForm = ({
      *
      * Edit post:
      * Existing imageUrl can remain if user
-     * doesn't change it — but if the field is
+     * doesn't change it - but if the field is
      * cleared entirely, that's still invalid,
      * since Firestore requires a non-empty URL.
      */
@@ -1594,7 +1594,7 @@ const TrustedAuthorForm = ({
       /*
        * DataContext's addTrustedAuthorPost /
        * updateTrustedAuthorPost store imageUrl
-       * directly in Firestore after validating it —
+       * directly in Firestore after validating it -—
        * no file upload step.
        */
 

@@ -216,7 +216,7 @@ export function DataProvider({ children }) {
   // ============================================================
 
   useEffect(() => {
-    console.log("👂 Starting PUBLIC listeners...");
+    console.log("Starting PUBLIC listeners...");
 
     let booksReceived = false;
     let authorsReceived = false;
@@ -248,7 +248,7 @@ export function DataProvider({ children }) {
         }
 
         console.log(
-          `📚 LIVE: ${booksData.length} books from Firestore`
+          `LIVE: ${booksData.length} books from Firestore`
         );
 
         setBooksListenerError(null);
@@ -316,7 +316,7 @@ export function DataProvider({ children }) {
         authorsReceived = true;
 
         console.log(
-          `📖 LIVE: ${authorsData.length} authors from Firestore`
+          `LIVE: ${authorsData.length} authors from Firestore`
         );
 
         // Merge Firestore data with static data
@@ -379,7 +379,7 @@ export function DataProvider({ children }) {
           }));
 
         console.log(
-          `📝 LIVE: ${leadsData.length} leads from Firestore`
+          `LIVE: ${leadsData.length} leads from Firestore`
         );
 
         // Sort latest first
@@ -520,7 +520,7 @@ export function DataProvider({ children }) {
         }
 
         console.log(
-          `📄 LIVE: ${blogData.length} blogs from Firestore`
+          `LIVE: ${blogData.length} blogs from Firestore`
         );
 
         setBlogs(blogData);
@@ -706,7 +706,7 @@ export function DataProvider({ children }) {
             });
 
           console.log(
-            `📸 LIVE: ${posts.length} trusted author posts from Firestore`
+            `LIVE: ${posts.length} trusted author posts from Firestore`
           );
 
           setTrustedAuthorPosts(posts);
@@ -796,7 +796,7 @@ export function DataProvider({ children }) {
             });
 
           console.log(
-            `💬 LIVE: ${items.length} testimonials from Firestore`
+            `LIVE: ${items.length} testimonials from Firestore`
           );
 
           setTestimonials(items);
@@ -1028,7 +1028,7 @@ export function DataProvider({ children }) {
             );
 
             // Persistent marker: once seeding has
-            // happened, never reseed — otherwise
+            // happened, never reseed - otherwise
             // deleting every testimonial in the
             // Admin Panel would resurrect them.
             const marker =
@@ -1053,7 +1053,7 @@ export function DataProvider({ children }) {
             if (firstCount > 0) {
               // Collection already has content
               // (seeded earlier or created by
-              // hand) — just mark it done.
+              // hand) - just mark it done.
               await setDoc(
                 markerRef,
                 { seeded: true },

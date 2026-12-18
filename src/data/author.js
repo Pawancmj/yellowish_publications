@@ -41,7 +41,7 @@ export const authors = [
     bio: "Sarfaraz Khader is a motivational speaker and bestselling self-help author. His mission is to empower individuals to find clarity and courage in life.",
     photo: author4,
     books: ["Rise Beyond Fear", "Unleashing Your Potential"],
-    quote: "Your story is your strength — embrace it, and the world will listen.",
+    quote: "Your story is your strength - embrace it, and the world will listen.",
   },
   {
     id: "a5",
@@ -50,6 +50,6 @@ export const authors = [
     bio: "Rahul Deb is a motivational speaker and bestselling self-help author. His mission is to empower individuals to find clarity and courage in life.",
     photo: author5,
     books: ["Rise Beyond Fear", "Unleashing Your Potential"],
-    quote: "Your story is your strength — embrace it, and the world will listen.",
+    quote: "Your story is your strength - embrace it, and the world will listen.",
   },
 ];

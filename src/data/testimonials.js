@@ -1,4 +1,4 @@
-// Testimonials — seed data for the "Loved by Authors Worldwide" section.
+// Testimonials - seed data for the "Loved by Authors Worldwide" section.
 //
 // On first run these docs are written to Firestore
 // (users/shared-app-user/testimonials); after that Firestore is the single

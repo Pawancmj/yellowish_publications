@@ -1,6 +1,6 @@
 // Professional rich-text editor for blog content (Tiptap / ProseMirror).
 // Supports: bold, italic, underline, strike, headings, paragraphs, lists,
-// links, images (uploaded as compressed base64 data URLs — no Firebase
+// links, images (uploaded as compressed base64 data URLs - no Firebase
 // Storage needed), blockquotes, code blocks, alignment, undo/redo.
 //
 // Output is HTML. On save, the parent normalizes it (`normalizeContentHtml`)

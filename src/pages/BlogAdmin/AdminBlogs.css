@@ -1,4 +1,4 @@
-﻿/* Admin Blog Management â€” matches existing admin panel design language */
+/* Admin Blog Management  -  matches existing admin panel design language */
 .admin-blogs-page {
   max-width: 1400px;
   margin: 0 auto;
@@ -628,7 +628,7 @@
     grid-template-columns: 1fr;
   }
 
-  /* Stacked card list â€” no horizontal scrolling */
+  /* Stacked card list  -  no horizontal scrolling */
   .ab-thead {
     display: none;
   }
